@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">Portfolio Admin</a>
+            <div class="d-flex">
+                <a href="/" target="_blank" class="btn btn-outline-light me-2">View Site</a>
+                <a href="/admin/logout" class="btn btn-outline-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="content-tab" data-bs-toggle="tab" data-bs-target="#content"
+                    type="button">General Content</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="projects-tab" data-bs-toggle="tab" data-bs-target="#projects"
+                    type="button">Projects</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+            <!-- General Content Tab -->
+            <div class="tab-pane fade show active" id="content">
+                <div class="card p-4">
+                    <form action="/admin/content/update" method="POST">
+                        <h3>Hero Section</h3>
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" name="hero_name"
+                                value="<%= content.hero_name || '' %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" name="hero_title"
+                                value="<%= content.hero_title || '' %>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="hero_description"
+                                rows="3"><%= content.hero_description || '' %></textarea>
+                        </div>
+                        <hr>
+                        <h3>About Section</h3>
+                        <div class="mb-3">
+                            <label class="form-label">About Text</label>
+                            <textarea class="form-control" name="about_text"
+                                rows="5"><%= content.about_text || '' %></textarea>
+                        </div>
+                        <h3>Contact</h3>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="contact_email"
+                                value="<%= content.contact_email || '' %>">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Config</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div class="tab-pane fade" id="projects">
+                <!-- Add New Project -->
+                <div class="card p-4 mb-4">
+                    <h4>Add New Project</h4>
+                    <form action="/admin/projects/add" method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" name="title" placeholder="Project Title"
+                                    required>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" name="category" placeholder="Category" required>
+                            </div>
+                            <div class="col-12">
+                                <textarea class="form-control" name="description" placeholder="Description"
+                                    rows="2"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" name="image"
+                                    placeholder="Image URL (e.g. project1.jpg)">
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" name="link" placeholder="Project Link">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success">Add Project</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- List Projects -->
+                <div class="row g-4">
+                    <% projects.forEach(project=> { %>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <%= project.title %>
+                                    </h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">
+                                        <%= project.category %>
+                                    </h6>
+                                    <p class="card-text">
+                                        <%= project.description %>
+                                    </p>
+                                    <button class="btn btn-sm btn-danger"
+                                        onclick="deleteProject(<%= project.id %>)">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <% }); %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        async function deleteProject(id) {
+            if (confirm('Are you sure?')) {
+                await fetch('/admin/projects/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>
